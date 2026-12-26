@@ -1,0 +1,15 @@
+{
+  "name": "wayleave-app",
+  "private": true,
+  "version": "2.0.0",
+  "description": "WebGIS for the 220 kV Malindi-Weru-Kilifi transmission line wayleave",
+  "type": "module",
+  "scripts": {
+    "start": "npx --yes http-server -c-1 -p 8080 .",
+    "build:data": "node scripts/build-data.mjs"
+  },
+  "devDependencies": {
+    "@turf/turf": "^7.5.1",
+    "pngjs": "^7.0.0"
+  }
+}

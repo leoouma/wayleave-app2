@@ -2,151 +2,113 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/bootstrap@4.5.3/dist/css/bootstrap.min.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"
-    />
-    <link rel="stylesheet" href="lib/leaflet-measure.css" />
-    <link rel="stylesheet" href="lib/MarkerCluster.css" />
-    <link rel="stylesheet" href="lib/MarkerCluster.Default.css" />
-    <link
-      rel="stylesheet"
-      href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css"
-    />
-    <link rel="stylesheet" href="dist/style.css" />
-    <title>Wayleave Management App</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Wayleave Management | Malindi–Weru–Kilifi 220 kV</title>
+    <meta name="description" content="Interactive map of the land parcels, towers and wayleave corridor of the proposed 220 kV Malindi–Weru–Kilifi transmission line in Kilifi County, Kenya." />
+    <meta name="theme-color" content="#14233c" />
+    <meta property="og:title" content="Wayleave Management: Malindi–Weru–Kilifi 220 kV" />
+    <meta property="og:description" content="Land parcels, towers and the wayleave corridor of the proposed transmission line in Kilifi County." />
+    <meta property="og:image" content="https://leoouma.github.io/wayleave-app2/docs/screenshot.png" />
+    <link rel="icon" href="assets/icon.svg" type="image/svg+xml" />
+    <link rel="preload" href="vendor/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css" />
+    <link rel="stylesheet" href="assets/css/app.css" />
+    <script>
+      try {
+        const t = localStorage.getItem('wayleave-theme');
+        document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      } catch { document.documentElement.dataset.theme = 'light'; }
+    </script>
+    <script type="module" src="assets/js/app.js"></script>
   </head>
-
   <body>
-    <div class="header">
-      <!-- Nav bar  -->
-      <nav class="navbar navbar-expand-lg navbar-dark bg-secondary">
-        <button
-          class="navbar-toggler"
-          type="button"
-          data-toggle="collapse"
-          data-target="#navbarTogglerDemo03"
-          aria-controls="navbarTogglerDemo03"
-          aria-expanded="false"
-          aria-label="Toggle navigation"
-        >
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <a class="navbar-brand" href="index.html">Wayleave Management App</a>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <symbol id="i-search" viewBox="0 0 20 20"><circle cx="9" cy="9" r="5.5" /><path d="m13 13 4 4" /></symbol>
+        <symbol id="i-home" viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4M7.5 10h5M10 7.5v5" /></symbol>
+        <symbol id="i-ruler" viewBox="0 0 20 20"><path d="M2.5 13.5 13.5 2.5l4 4-11 11zM6 10l1.5 1.5M8.5 7.5 11 10M11 5l1.5 1.5" /></symbol>
+        <symbol id="i-area" viewBox="0 0 20 20"><path d="m4 6 8-2.5 4.5 6L13 16.5 5 15z" /><circle cx="4" cy="6" r="1.4" /><circle cx="12" cy="3.5" r="1.4" /><circle cx="16.5" cy="9.5" r="1.4" /><circle cx="13" cy="16.5" r="1.4" /><circle cx="5" cy="15" r="1.4" /></symbol>
+        <symbol id="i-select" viewBox="0 0 20 20"><path stroke-dasharray="2.4 2.2" d="M3 3h11v11H3z" /><path d="m10 10 7 2.6-3 1.4-1.400 3z" /></symbol>
+        <symbol id="i-3d" viewBox="0 0 20 20"><path d="m10 2.500 6.500 3.700v7.600L10 17.500l-6.500-3.700V6.200zM3.500 6.200 10 10l6.500-3.800M10 10v7.500" /></symbol>
+        <symbol id="i-full" viewBox="0 0 20 20"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4" /></symbol>
+        <symbol id="i-print" viewBox="0 0 20 20"><path d="M6 7V3h8v4M6 14H3V7h14v7h-3M6 11.500h8V17H6z" /></symbol>
+        <symbol id="i-theme" viewBox="0 0 20 20"><path d="M16.500 11.500A7 7 0 0 1 8.500 3.500a7 7 0 1 0 8 8z" /></symbol>
+        <symbol id="i-x" viewBox="0 0 20 20"><path d="m5 5 10 10M15 5 5 15" /></symbol>
+        <symbol id="i-back" viewBox="0 0 20 20"><path d="m12 4-6 6 6 6" /></symbol>
+        <symbol id="i-next" viewBox="0 0 20 20"><path d="m8 4 6 6-6 6" /></symbol>
+        <symbol id="i-link" viewBox="0 0 20 20"><path d="M8.500 11.500a3 3 0 0 0 4.200 0l3-3a3 3 0 0 0-4.200-4.200l-1 1M11.500 8.500a3 3 0 0 0-4.200 0l-3 3a3 3 0 0 0 4.200 4.200l1-1" /></symbol>
+        <symbol id="i-down" viewBox="0 0 20 20"><path d="M10 3v10M6 9.500l4 4 4-4M4 17h12" /></symbol>
+        <symbol id="i-warn" viewBox="0 0 20 20"><path d="M10 3 2.500 16.500h15zM10 8v4M10 14.200v.3" /></symbol>
+        <symbol id="i-chev" viewBox="0 0 20 20"><path d="m5 8 5 5 5-5" /></symbol>
+      </defs>
+    </svg>
 
-        <div class="collapse navbar-collapse" id="navbarTogglerDemo03">
-          <ul class="navbar-nav mr-auto mt-2 mt-lg-0">
-            <li class="nav-item active">
-              <a class="nav-link" href="index.html"
-                >.<span class="sr-only">(current)</span></a
-              >
-            </li>
-          </ul>
-          <form class="form-inline my-2 my-lg-0">
-            <input
-              class="form-control mr-sm-2"
-              type="search"
-              placeholder="Search Parcel ID"
-              aria-label="Search"
-            />
-            <button class="btn btn-outline-success my-2 my-sm-0" type="submit">
-              Search
-            </button>
-            <input
-              class="form-control mr-sm-2"
-              type="search"
-              placeholder="Project Name"
-              aria-label="Search"
-            />
-            <button class="btn btn-outline-success my-2 my-sm-0" type="submit">
-              Search
-            </button>
-            <input
-              class="form-control mr-sm-2"
-              type="search"
-              placeholder="Tower Name"
-              aria-label="Search"
-            />
-            <button class="btn btn-outline-success my-2 my-sm-0" type="submit">
-              Search
-            </button>
-          </form>
-        </div>
-      </nav>
-    </div>
-
-    <div class="sidebar">
-      A WebGIS Portal for the proposed 220kV Malindi-Weru-Kilifi Transmission
-      Line in Kilifi County provides interactive maps and spatial data, enabling
-      users to view, analyze, and manage wayleave acquisition information
-      efficiently. It features basemaps, layer toggling, spatial queries,
-      measurements, and detailed popups for informed decision-making.
-    </div>
-    <div class="content">
-      <div id="map">
-        <!-- Map coordinate  -->
-        <div class="leaflet-control map-coordinate">
-          <div class="coordinate"></div>
-        </div>
-
-        <!-- full browser  -->
-        <div class="leaflet-control full-screen" onclick="fullScreenView()">
-          <svg
-            width="1.5em"
-            height="1.5em"
-            viewBox="0 0 16 16"
-            class="bi bi-arrows-fullscreen"
-            fill="currentColor"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              fill-rule="evenodd"
-              d="M5.828 10.172a.5.5 0 0 0-.707 0l-4.096 4.096V11.5a.5.5 0 0 0-1 0v3.975a.5.5 0 0 0 .5.5H4.5a.5.5 0 0 0 0-1H1.732l4.096-4.096a.5.5 0 0 0 0-.707zm4.344 0a.5.5 0 0 1 .707 0l4.096 4.096V11.5a.5.5 0 1 1 1 0v3.975a.5.5 0 0 1-.5.5H11.5a.5.5 0 0 1 0-1h2.768l-4.096-4.096a.5.5 0 0 1 0-.707zm0-4.344a.5.5 0 0 0 .707 0l4.096-4.096V4.5a.5.5 0 1 0 1 0V.525a.5.5 0 0 0-.5-.5H11.5a.5.5 0 0 0 0 1h2.768l-4.096 4.096a.5.5 0 0 0 0 .707zm-4.344 0a.5.5 0 0 1-.707 0L1.025 1.732V4.5a.5.5 0 0 1-1 0V.525a.5.5 0 0 1 .5-.5H4.5a.5.5 0 0 1 0 1H1.732l4.096 4.096a.5.5 0 0 1 0 .707z"
-            />
-          </svg>
-        </div>
-
-        <!-- zoom to layer  -->
-        <div class="leaflet-control zoom-to-layer">
-          <svg
-            width="1.5em"
-            height="1.5em"
-            viewBox="0 0 16 16"
-            class="bi bi-house-door"
-            fill="currentColor"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            <path
-              fill-rule="evenodd"
-              d="M7.646 1.146a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 .146.354v7a.5.5 0 0 1-.5.5H9.5a.5.5 0 0 1-.5-.5v-4H7v4a.5.5 0 0 1-.5.5H2a.5.5 0 0 1-.5-.5v-7a.5.5 0 0 1 .146-.354l6-6zM2.5 7.707V14H6v-4a.5.5 0 0 1 .5-.5h3a.5.5 0 0 1 .5.5v4h3.5V7.707L8 2.207l-5.5 5.5z"
-            />
-            <path
-              fill-rule="evenodd"
-              d="M13 2.5V6l-2-2V2.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5z"
-            />
-          </svg>
+    <header class="top">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 2 8 26M14 2l6 24M6 9h16M4.500 14h19M10.500 16l8 6M17.500 16l-8 6" /></svg>
+        <div>
+          <h1>Wayleave Management</h1>
+          <p>Malindi–Weru–Kilifi 220 kV line</p>
         </div>
       </div>
-    </div>
-    <div class="footer">&copy Leonard Ouma 2024 | University of Nairobi</div>
+      <div class="search" id="search">
+        <svg class="ico"><use href="#i-search" /></svg>
+        <input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="q-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="Find a parcel, tower or place" aria-label="Find a parcel, tower or place" />
+        <kbd>/</kbd>
+        <ul id="q-list" role="listbox" aria-label="Search results" hidden></ul>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="btn-print" type="button" title="Print this map" aria-label="Print this map"><svg class="ico"><use href="#i-print" /></svg></button>
+        <button class="icon-btn" id="btn-theme" type="button" title="Switch light or dark" aria-label="Switch between light and dark"><svg class="ico"><use href="#i-theme" /></svg></button>
+      </div>
+    </header>
 
-    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
-    <script src="lib/leaflet.browser.print.min.js"></script>
-    <script src="lib/leaflet-measure.js"></script>
-    <script src="lib/leaflet.markercluster.js"></script>
-    <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
-    <script src="data/kilifi.js"></script>
-    <script src="data/landparcels2.js"></script>
-    <script src="data/wayleavetrace.js"></script>
-    <script src="data/centerline.js"></script>
-    <script src="data/towers.js"></script>
-    <script src="dist/main.js"></script>
-    <script src="dist/webFunctionalities.js"></script>
+    <main class="app">
+      <section class="panel" id="panel" aria-label="Wayleave information">
+        <button class="grab" id="grab" type="button" aria-label="Expand or shrink this panel"><span></span></button>
+        <div class="tabs" role="tablist" id="tabs">
+          <button role="tab" type="button" data-tab="overview" id="tab-overview" aria-controls="pane-overview">Overview</button>
+          <button role="tab" type="button" data-tab="parcels" id="tab-parcels" aria-controls="pane-parcels">Parcels</button>
+          <button role="tab" type="button" data-tab="corridor" id="tab-corridor" aria-controls="pane-corridor">Corridor</button>
+          <button role="tab" type="button" data-tab="layers" id="tab-layers" aria-controls="pane-layers">Map</button>
+          <button role="tab" type="button" data-tab="route" id="tab-route" aria-controls="pane-route" class="only-small">Route</button>
+        </div>
+        <div class="panes">
+          <div class="pane" role="tabpanel" id="pane-overview" aria-labelledby="tab-overview"><p class="loading">Loading parcels…</p></div>
+          <div class="pane pane-list" role="tabpanel" id="pane-parcels" aria-labelledby="tab-parcels" hidden></div>
+          <div class="pane" role="tabpanel" id="pane-corridor" aria-labelledby="tab-corridor" hidden></div>
+          <div class="pane" role="tabpanel" id="pane-layers" aria-labelledby="tab-layers" hidden></div>
+          <div class="pane" role="tabpanel" id="pane-route" aria-labelledby="tab-route" hidden></div>
+          <div class="pane pane-detail" id="pane-detail" aria-live="polite" hidden></div>
+        </div>
+      </section>
+
+      <section class="stage" aria-label="Map">
+        <div id="map"></div>
+        <div class="tools" role="toolbar" aria-label="Map tools">
+          <button type="button" id="t-home" title="Show the whole line" aria-label="Show the whole line"><svg class="ico"><use href="#i-home" /></svg></button>
+          <button type="button" id="t-3d" title="3D terrain and towers" aria-label="3D terrain and towers" aria-pressed="false"><svg class="ico"><use href="#i-3d" /></svg></button>
+          <button type="button" data-draw="distance" title="Measure a distance" aria-label="Measure a distance" aria-pressed="false"><svg class="ico"><use href="#i-ruler" /></svg></button>
+          <button type="button" data-draw="area" title="Measure an area" aria-label="Measure an area" aria-pressed="false"><svg class="ico"><use href="#i-area" /></svg></button>
+          <button type="button" data-draw="select" title="Select parcels by drawing" aria-label="Select parcels by drawing" aria-pressed="false"><svg class="ico"><use href="#i-select" /></svg></button>
+          <button type="button" id="t-full" title="Full screen" aria-label="Full screen"><svg class="ico"><use href="#i-full" /></svg></button>
+        </div>
+        <div class="draw-bar" id="draw-bar" role="status" hidden></div>
+        <div class="readout" id="readout" aria-hidden="true"></div>
+        <div class="toast" id="toast" role="status" hidden></div>
+      </section>
+
+      <section class="strip" id="strip" aria-label="Route profile">
+        <div class="strip-head">
+          <h2>Route profile</h2>
+          <div class="legend" id="strip-legend"></div>
+          <button type="button" class="text-btn" id="strip-toggle" aria-expanded="true">Hide</button>
+        </div>
+        <div class="strip-body" id="strip-body"></div>
+      </section>
+    </main>
+
+    <div id="print-sheet" aria-hidden="true"></div>
+    <noscript><p style="padding: 24px">This map needs JavaScript to run.</p></noscript>
   </body>
 </html>
